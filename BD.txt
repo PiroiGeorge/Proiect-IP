@@ -1,0 +1,102 @@
+
+
+DROP TABLE IF EXISTS has_badge CASCADE;
+DROP TABLE IF EXISTS badges CASCADE;
+DROP TABLE IF EXISTS reviews CASCADE;
+DROP TABLE IF EXISTS counter_edits CASCADE;
+DROP TABLE IF EXISTS exercises CASCADE;
+DROP TABLE IF EXISTS card_state CASCADE;
+DROP TABLE IF EXISTS counters CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+
+
+-- 1. users
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username TEXT NOT NULL,
+    email TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    joined_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    is_contributor BOOLEAN NOT NULL DEFAULT FALSE,
+    xp INTEGER NOT NULL DEFAULT 0,
+    desired_retention INTEGER,
+    last_optimized_at TIMESTAMP,
+    fsrs_params DOUBLE PRECISION[]
+);
+
+-- 2. counters
+CREATE TABLE counters (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    documentation TEXT
+);
+
+-- 3. card_state
+CREATE TABLE card_state (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    counter_id INTEGER NOT NULL,
+    stability DOUBLE PRECISION,
+    difficulty DOUBLE PRECISION,
+    elapsed_days INTEGER,
+    scheduled_days INTEGER,
+    reps INTEGER,
+    lapses INTEGER,
+    state INTEGER,
+    last_review TIMESTAMP,
+    due TIMESTAMP
+);
+
+-- 4. exercises
+CREATE TABLE exercises (
+    id SERIAL PRIMARY KEY,
+    created_by INTEGER NOT NULL,
+    approved_by INTEGER,
+    counter INTEGER NOT NULL,
+    sentence TEXT NOT NULL,
+    min_count INTEGER NOT NULL,
+    max_count INTEGER NOT NULL,
+    is_approved BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- 5. counter_edits
+CREATE TABLE counter_edits (
+    id SERIAL PRIMARY KEY,
+    edited_by INTEGER NOT NULL,
+    approved_by INTEGER,
+    counter_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    edited_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_approved BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- 6. reviews
+CREATE TABLE reviews (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    counter_id INTEGER NOT NULL,
+    rating INTEGER NOT NULL,
+    state INTEGER NOT NULL,
+    reviewed_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    scheduled_days INTEGER,
+    elapsed_days INTEGER,
+    review_duration_ms INTEGER
+);
+
+-- 7. badges
+CREATE TABLE badges (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT
+);
+
+-- 8. has_badge
+CREATE TABLE has_badge (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    badge_id INTEGER NOT NULL,
+    obtained_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
